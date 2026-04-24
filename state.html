@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Region Report — Disaster Risk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="state-body">
+
+<div id="page-enter">
+
+    <!-- TOP NAV -->
+    <nav class="state-nav">
+        <a href="index.html" class="back-btn">
+            <span class="back-arrow">←</span> BACK TO MAP
+        </a>
+        <div class="nav-brand">DISASTER RISK MONITORING</div>
+        <div class="nav-live">
+            <div class="live-dot"></div>
+            <span>LIVE</span>
+        </div>
+    </nav>
+
+    <!-- REPORT CONTAINER -->
+    <div class="report-wrap">
+
+        <!-- HEADER -->
+        <div class="report-header">
+            <div class="rh-left">
+                <div id="typeTag" class="type-tag"></div>
+                <h1 id="regionTitle" class="region-title"></h1>
+                <div class="coords-row">
+                    <span class="coords-icon">📍</span>
+                    <span id="regionCoords" class="coords-text"></span>
+                </div>
+            </div>
+            <div class="rh-right">
+                <div id="riskBadge" class="risk-badge-large"></div>
+            </div>
+        </div>
+
+        <!-- QUICK STATS STRIP -->
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <div id="statPop" class="stat-val"></div>
+                    <div class="stat-key">Population at Risk</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <div id="statSeason" class="stat-val"></div>
+                    <div class="stat-key">Peak Risk Season</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💸</div>
+                <div class="stat-info">
+                    <div id="statEcon" class="stat-val"></div>
+                    <div class="stat-key">Economic Impact / yr</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛡</div>
+                <div class="stat-info">
+                    <div id="statAlert" class="stat-val"></div>
+                    <div class="stat-key">Early Warning System</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="report-grid">
+
+            <!-- MINI MAP -->
+            <div class="card card-map">
+                <div class="card-label">📡 SATELLITE LOCATION</div>
+                <div id="mini-map"></div>
+                <div id="keyBodies" class="key-bodies"></div>
+            </div>
+
+            <!-- GEOGRAPHICAL FEATURES -->
+            <div class="card">
+                <div class="card-label">🌏 GEOGRAPHICAL FEATURES</div>
+                <ul id="features" class="info-list"></ul>
+            </div>
+
+            <!-- HISTORICAL EVENTS -->
+            <div class="card">
+                <div class="card-label">📖 HISTORICAL EVENTS</div>
+                <ul id="history" class="info-list event-list"></ul>
+            </div>
+
+
+            <!-- DATA CHART (flood = bar, quake = pie) -->
+            <div class="card" id="chart-card">
+                <div class="card-label" id="chart-label">📊 IMPACT DATA</div>
+                <div class="chart-container">
+                    <canvas id="regionChart"></canvas>
+                </div>
+            </div>
+            <!-- RISK OUTLOOK (full width) -->
+            <div class="card card-full">
+                <div class="card-label">⚠ RISK OUTLOOK</div>
+                <p id="risk" class="risk-text"></p>
+                <div class="risk-meter-wrap">
+                    <div class="meter-label">Risk Intensity</div>
+                    <div class="meter-track">
+                        <div id="riskMeterFill" class="meter-fill"></div>
+                    </div>
+                    <div class="meter-ticks">
+                        <span>LOW</span><span>MODERATE</span><span>HIGH</span><span>EXTREME</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AGENCY INFO -->
+            <div class="card card-full card-agency">
+                <div class="card-label">🏛 DISASTER MANAGEMENT</div>
+                <div class="agency-grid">
+                    <div class="agency-item">
+                        <div class="ai-label">Responsible Authority</div>
+                        <div id="agencyName" class="ai-val"></div>
+                    </div>
+                    <div class="agency-item">
+                        <div class="ai-label">Preparedness Level</div>
+                        <div id="preparedness" class="ai-val"></div>
+                    </div>
+                    <div class="agency-item">
+                        <div class="ai-label">Zone Classification</div>
+                        <div id="zoneClass" class="ai-val"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MITIGATION STRATEGIES -->
+            <div class="card card-full card-mitigation" id="mitigation-card">
+                <div class="card-label">🛡 MITIGATION STRATEGIES</div>
+                <div class="mitigation-grid">
+                    <div class="mit-col">
+                        <div class="mit-col-head">
+                            <span class="mit-icon">🏗</span>
+                            <span>Structural Measures</span>
+                        </div>
+                        <ul id="mit-structural" class="mit-list"></ul>
+                    </div>
+                    <div class="mit-col">
+                        <div class="mit-col-head">
+                            <span class="mit-icon">📋</span>
+                            <span>Policy &amp; Governance</span>
+                        </div>
+                        <ul id="mit-policy" class="mit-list"></ul>
+                    </div>
+                    <div class="mit-col">
+                        <div class="mit-col-head">
+                            <span class="mit-icon">🤝</span>
+                            <span>Community Action</span>
+                        </div>
+                        <ul id="mit-community" class="mit-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- end .report-grid -->
+
+    </div>
+    <!-- end .report-wrap -->
+
+</div>
+<!-- end #page-enter -->
+
+<div class="signature">Srija Adhya 25070241067</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script>
+<script>
+
+// --- PAGE ENTER ANIMATION ---
+setTimeout(() => {
+    document.getElementById("page-enter").classList.add("entered");
+}, 100);
+
+// --- MINI MAP ---
+const params = new URLSearchParams(window.location.search);
+const region = params.get("region");
+const info   = database[region];
+
+if (!info) {
+    document.body.innerHTML = '<div style="color:#fff;text-align:center;padding:100px;font-family:Orbitron;">Region not found. <a href="index.html" style="color:#00e5ff">Go back</a></div>';
+} else {
+    // Title & type
+    document.getElementById("regionTitle").innerText =
+        info.displayName ? info.displayName.toUpperCase() : region.toUpperCase();
+    document.getElementById("typeTag").innerText = info.type;
+    document.getElementById("regionCoords").innerText = info.coords;
+
+    // Type color class
+    const isFlood = info.type.toLowerCase().includes("flood");
+    document.getElementById("typeTag").classList.add(isFlood ? "tag-flood" : "tag-quake");
+    document.querySelector('.state-body').classList.add(isFlood ? "body-flood" : "body-quake");
+
+    // Risk badge
+    const rb = document.getElementById("riskBadge");
+    rb.innerText = info.riskLevel + " RISK";
+    if (info.riskLevel === "High")         rb.classList.add("rb-high");
+    else if (info.riskLevel === "Moderate") rb.classList.add("rb-mod");
+    else                                    rb.classList.add("rb-low");
+
+    // Quick stats
+    document.getElementById("statPop").innerText    = info.populationAtRisk    || "N/A";
+    document.getElementById("statSeason").innerText = info.seasonalRisk         || "N/A";
+    document.getElementById("statEcon").innerText   = info.economicImpact       || "N/A";
+    document.getElementById("statAlert").innerText  = info.earlyWarning         || "N/A";
+
+    // Features — DocumentFragment avoids repeated DOM reflows
+    const fl = document.getElementById("features");
+    const ffrag = document.createDocumentFragment();
+    info.features.forEach(f => {
+        const li = document.createElement("li");
+        li.textContent = f;
+        ffrag.appendChild(li);
+    });
+    fl.appendChild(ffrag);
+
+    // History
+    const hl = document.getElementById("history");
+    const hfrag = document.createDocumentFragment();
+    info.history.forEach(h => {
+        const li = document.createElement("li");
+        li.textContent = h;
+        hfrag.appendChild(li);
+    });
+    hl.appendChild(hfrag);
+
+    // Risk text
+    document.getElementById("risk").textContent = info.risk;
+
+    // Risk meter — scaleX transition (GPU-only, no layout reflow)
+    const meterFill = document.getElementById("riskMeterFill");
+    const meterScale = info.riskLevel === "High" ? 0.80 : info.riskLevel === "Moderate" ? 0.45 : 0.20;
+    const meterCol   = info.riskLevel === "High" ? "var(--danger)" : info.riskLevel === "Moderate" ? "var(--warn)" : "#4caf50";
+    meterFill.style.background = meterCol;
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            meterFill.style.transform = `scaleX(${meterScale})`;
+        });
+    });
+
+    // Agency info
+    document.getElementById("agencyName").textContent   = info.agency         || "NDMA — National Disaster Management Authority";
+    document.getElementById("preparedness").textContent = info.preparedness    || "Operational";
+    document.getElementById("zoneClass").textContent    = info.zoneClass       || info.type;
+
+    // Mitigation strategies
+    if (info.mitigation) {
+        const cats = [
+            { key: 'structural', id: 'mit-structural' },
+            { key: 'policy',     id: 'mit-policy'     },
+            { key: 'community',  id: 'mit-community'  },
+        ];
+        cats.forEach(({ key, id }) => {
+            const ul = document.getElementById(id);
+            const frag = document.createDocumentFragment();
+            (info.mitigation[key] || []).forEach(text => {
+                const li = document.createElement('li');
+                li.textContent = text;
+                frag.appendChild(li);
+            });
+            ul.appendChild(frag);
+        });
+    } else {
+        document.getElementById('mitigation-card').style.display = 'none';
+    }
+
+    // Key bodies
+    const kb = document.getElementById("keyBodies");
+    if (info.keyBodies && info.keyBodies.length) {
+        const label = isFlood ? "Key Rivers" : "Key Fault Lines";
+        kb.innerHTML = `<div class="kb-label">${label}</div>` +
+            info.keyBodies.map(b => `<span class="kb-tag">${b}</span>`).join('');
+    }
+
+    // Mini map — static, no interaction, minimal tile loading
+    const coordParts = info.coords.split(",");
+    const mlat = parseFloat(coordParts[0]);
+    const mlng  = parseFloat(coordParts[1]);
+
+    const miniMap = L.map('mini-map', {
+        center: [mlat, mlng],
+        zoom: 6,
+        zoomControl: false,
+        attributionControl: false,
+        dragging: false,
+        scrollWheelZoom: false,
+        doubleClickZoom: false,
+        keyboard: false,
+        preferCanvas: true,
+    });
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        keepBuffer: 1,
+    }).addTo(miniMap);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 18,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        keepBuffer: 1,
+    }).addTo(miniMap);
+
+    const markerClass = isFlood ? 'flood' : 'quake';
+    const icon = L.divIcon({
+        className: '',
+        html: `<div class="map-marker ${markerClass}-marker">
+                 <div class="marker-core"></div>
+                 <div class="marker-ring r1"></div>
+                 <div class="marker-ring r2"></div>
+               </div>`,
+        iconSize: [64, 64],
+        iconAnchor: [32, 32],
+    });
+    L.marker([mlat, mlng], { icon }).addTo(miniMap);
+}
+</script>
+
+</body>
+</html>
+
+<script>
+// ---- CHART RENDERING ----
+(function() {
+    const cdata = chartData[region];
+    if (!cdata) return;
+
+    const isFlood = info.type.toLowerCase().includes("flood");
+    const card = document.getElementById("chart-card");
+    const label = document.getElementById("chart-label");
+
+    if (isFlood) {
+        label.textContent = "📊 ANNUAL FLOOD IMPACT";
+
+        Chart.defaults.color = "#aaa";
+        const ctx = document.getElementById("regionChart").getContext("2d");
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: cdata.labels,
+                datasets: [{
+                    label: cdata.title,
+                    data: cdata.values,
+                    backgroundColor: "rgba(0, 180, 216, 0.55)",
+                    borderColor: "#00b4d8",
+                    borderWidth: 1.5,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: "rgba(255,255,255,0.06)" },
+                        ticks: { color: "#999", font: { family: "Barlow Condensed", size: 11 } }
+                    },
+                    y: {
+                        grid: { color: "rgba(255,255,255,0.06)" },
+                        ticks: { color: "#999", font: { family: "Barlow Condensed", size: 11 } },
+                        title: {
+                            display: true,
+                            text: cdata.title,
+                            color: "#888",
+                            font: { family: "Barlow Condensed", size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        label.textContent = "🥧 SEISMIC RISK BREAKDOWN";
+
+        Chart.defaults.color = "#aaa";
+        const ctx = document.getElementById("regionChart").getContext("2d");
+        new Chart(ctx, {
+            type: "doughnut",
+            data: {
+                labels: cdata.labels,
+                datasets: [{
+                    data: cdata.values,
+                    backgroundColor: cdata.colors.map(c => c + "cc"),
+                    borderColor: cdata.colors,
+                    borderWidth: 1.5,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: "52%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#999",
+                            font: { family: "Barlow Condensed", size: 11 },
+                            boxWidth: 12,
+                            padding: 10
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.label}: ${ctx.parsed}%`
+                        }
+                    }
+                }
+            }
+        });
+    }
+})();
+</script>
